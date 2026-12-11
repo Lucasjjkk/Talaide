@@ -7,16 +7,16 @@
   <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
   <style>
     :root {
-      --bg: #0b0d12;
-      --surface: #141821;
-      --surface-2: #1c2230;
+      --bg: #080b10;
+      --surface: #111622;
+      --surface-2: #192030;
       --text: #f3f6fb;
-      --muted: #9aa4b8;
-      --accent: #e50914;
-      --accent-hover: #ff1e2d;
-      --border: rgba(255, 255, 255, 0.09);
-      --radius: 12px;
-      --plyr-color-main: #e50914;
+      --muted: #8f9bb0;
+      --accent: #f5b400;
+      --accent-hover: #ffcc29;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 10px;
+      --plyr-color-main: #f5b400;
     }
 
     * {
@@ -29,7 +29,7 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.45;
       min-height: 100vh;
       overflow-x: hidden;
       overflow-y: auto;
@@ -38,42 +38,85 @@
     header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(11, 13, 18, 0.92);
+      z-index: 30;
+      background: rgba(8, 11, 16, 0.95);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+      padding: 12px 16px;
     }
 
     .header-inner {
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
       gap: 12px;
     }
 
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1.2rem;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-2);
+    }
+
     .brand {
-      font-size: 1.4rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.35rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text);
       text-decoration: none;
     }
 
-    .brand span {
-      color: var(--accent);
+    .brand-badge {
+      background: var(--accent);
+      color: #080b10;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 900;
     }
 
-    .controls {
+    .header-right {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
-      flex: 1;
-      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .search-bar-wrap {
+      max-width: 1240px;
+      margin: 10px auto 0;
+      display: none;
+    }
+
+    .search-bar-wrap.open {
+      display: block;
+    }
+
+    .search-bar-wrap input {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 0.95rem;
     }
 
     input, select, textarea, button {
@@ -92,14 +135,8 @@
       color: var(--muted);
     }
 
-    .search-input {
-      min-width: 190px;
-      flex: 1;
-      max-width: 280px;
-    }
-
     button {
-      padding: 9px 14px;
+      padding: 8px 13px;
       cursor: pointer;
       font-weight: 600;
       transition: background 0.15s ease, transform 0.1s ease;
@@ -112,7 +149,8 @@
     .btn-primary {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: #080b10;
+      font-weight: 700;
     }
 
     .btn-primary:hover {
@@ -124,21 +162,26 @@
     }
 
     .btn-ghost:hover {
-      background: #262e40;
+      background: #232c42;
     }
 
     main {
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 24px 20px 60px;
+      padding: 18px 16px 60px;
     }
 
     .player-section {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 24px;
+      padding: 14px;
+      margin-bottom: 22px;
+      display: none;
+    }
+
+    .player-section.active {
+      display: block;
     }
 
     .player-header {
@@ -147,17 +190,17 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .player-title {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 700;
     }
 
     .player-meta {
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.85rem;
     }
 
     .player-box {
@@ -165,7 +208,7 @@
       width: 100%;
       aspect-ratio: 16 / 9;
       background: #000;
-      border-radius: 10px;
+      border-radius: 8px;
       overflow: hidden;
     }
 
@@ -178,123 +221,204 @@
       display: block;
     }
 
-    .player-empty {
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
+    .player-desc {
+      margin-top: 10px;
       color: var(--muted);
+      font-size: 0.9rem;
     }
 
-    .player-desc {
-      margin-top: 12px;
-      color: var(--muted);
-      font-size: 0.95rem;
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .section-title .dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 16px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #080b10;
+      font-size: 0.7rem;
+      font-weight: 900;
     }
 
     .filters {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .filter-btn.active {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: #080b10;
+      font-weight: 700;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+    }
+
+    @media (min-width: 960px) {
+      .grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
     }
 
     .card {
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+    }
+
+    .poster {
+      aspect-ratio: 2 / 3;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .poster {
-      aspect-ratio: 16 / 10;
-      background: var(--surface-2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
       position: relative;
+      margin-bottom: 8px;
     }
 
     .poster img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
 
     .poster-fallback {
-      color: var(--muted);
-      font-size: 0.85rem;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       padding: 12px;
       text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      background: linear-gradient(180deg, #161d2c 0%, #0d111a 100%);
     }
 
-    .card-body {
-      padding: 14px;
+    .card-meta-row {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .type-pill {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #d7dfed;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      white-space: nowrap;
     }
 
     .card-title {
-      font-size: 1rem;
+      font-size: 0.92rem;
       font-weight: 700;
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 0.75rem;
-      color: var(--muted);
-      background: var(--surface-2);
-      padding: 3px 8px;
-      border-radius: 999px;
-      align-self: flex-start;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .card-actions {
-      margin-top: auto;
-      padding-top: 8px;
+      margin-top: 6px;
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
 
     .card-actions button {
+      padding: 5px 8px;
+      font-size: 0.76rem;
       flex: 1;
-      padding: 7px 10px;
-      font-size: 0.85rem;
     }
 
+    .drawer-backdrop,
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.78);
       display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 40;
-      overflow-y: auto;
+      z-index: 50;
+    }
+
+    .drawer-backdrop.open {
+      display: block;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 260px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer-link {
+      text-align: left;
+      width: 100%;
+      background: transparent;
+      border-color: transparent;
+      padding: 10px 12px;
+    }
+
+    .drawer-link:hover,
+    .drawer-link.active {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--accent);
     }
 
     .modal-backdrop.open {
       display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
     }
 
     .modal {
@@ -349,27 +473,48 @@
 <body>
   <header>
     <div class="header-inner">
-      <a class="brand" href="#">talaide<span>.to</span></a>
-      <div class="controls">
-        <input id="searchInput" class="search-input" type="search" placeholder="Pesquisar filme..." />
-        <button id="openModalBtn" class="btn-primary" type="button">+ Adicionar Filme</button>
+      <div class="header-left">
+        <button id="menuBtn" class="icon-btn" type="button" aria-label="Menu">☰</button>
+        <a class="brand" href="#"><span class="brand-badge">▶</span>talaide</a>
       </div>
+      <div class="header-right">
+        <button id="toggleSearchBtn" class="icon-btn" type="button" aria-label="Pesquisar">🔍</button>
+        <button id="openModalBtn" class="btn-primary" type="button">+ Adicionar</button>
+      </div>
+    </div>
+    <div id="searchBarWrap" class="search-bar-wrap">
+      <input id="searchInput" type="search" placeholder="Pesquisar título, ano ou sinopse..." />
     </div>
   </header>
 
+  <div id="drawerBackdrop" class="drawer-backdrop">
+    <nav class="drawer" aria-label="Navegação">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong>talaide.to</strong>
+        <button id="closeDrawerBtn" class="btn-ghost" type="button">✕</button>
+      </div>
+      <button type="button" class="drawer-link active" data-type="Todos">Todos os conteúdos</button>
+      <button type="button" class="drawer-link" data-type="Movie">Filmes (Movie)</button>
+      <button type="button" class="drawer-link" data-type="Series">Séries (Series)</button>
+    </nav>
+  </div>
+
   <main>
-    <section class="player-section" aria-label="Leitor de vídeo">
+    <section id="playerSection" class="player-section" aria-label="Leitor de vídeo">
       <div class="player-header">
         <div>
-          <div id="playerTitle" class="player-title">Seleciona um filme para reproduzir</div>
-          <div id="playerMeta" class="player-meta">Plyr + HLS (.m3u8) para streams e MP4/WebM • Iframe para Google Drive</div>
+          <div id="playerTitle" class="player-title"></div>
+          <div id="playerMeta" class="player-meta"></div>
         </div>
+        <button id="closePlayerBtn" class="btn-ghost" type="button">Fechar leitor</button>
       </div>
-      <div id="playerBox" class="player-box">
-        <div class="player-empty">Escolhe um filme da lista abaixo ou clica em <strong>+ Adicionar Filme</strong>.</div>
-      </div>
+      <div id="playerBox" class="player-box"></div>
       <p id="playerDesc" class="player-desc"></p>
     </section>
+
+    <div class="section-heading">
+      <h1 class="section-title"><span class="dot">▶</span> LATEST MOVIES</h1>
+    </div>
 
     <div id="filters" class="filters"></div>
     <div id="moviesGrid" class="grid"></div>
@@ -377,150 +522,18 @@
 
   <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
-      <h2 id="modalTitle">Adicionar Filme</h2>
+      <h2 id="modalTitle">Adicionar Conteúdo</h2>
       <form id="movieForm">
         <div class="form-group">
           <label for="movieTitle">Título *</label>
-          <input id="movieTitle" type="text" required placeholder="Ex.: Viagem ao Espaço" />
+          <input id="movieTitle" type="text" required placeholder="Ex.: The 12 Dates of Christmas" />
         </div>
         <div class="form-group">
-          <label for="movieCategory">Categoria</label>
-          <select id="movieCategory">
-            <option value="Ação">Ação</option>
-            <option value="Drama">Drama</option>
-            <option value="Comédia">Comédia</option>
-            <option value="Ficção Científica">Ficção Científica</option>
-            <option value="Documentário">Documentário</option>
-            <option value="Outros">Outros</option>
+          <label for="movieType">Tipo</label>
+          <select id="movieType">
+            <option value="Movie">Movie</option>
+            <option value="Series">Series</option>
           </select>
         </div>
         <div class="form-group">
-          <label for="movieYear">Ano</label>
-          <input id="movieYear" type="number" min="1888" max="2100" placeholder="2026" />
-        </div>
-        <div class="form-group">
-          <label for="movieUrl">URL do stream (.m3u8), vídeo direto (.mp4/.webm) ou Google Drive *</label>
-          <input id="movieUrl" type="text" required placeholder="https://.../stream.m3u8, .../video.mp4 ou Google Drive" />
-        </div>
-        <div class="form-group">
-          <label for="movieSubtitle">URL de legendas (.vtt, opcional)</label>
-          <input id="movieSubtitle" type="url" placeholder="https://.../legendas.vtt" />
-        </div>
-        <div class="form-group">
-          <label for="moviePoster">URL da capa (opcional)</label>
-          <input id="moviePoster" type="url" placeholder="https://..." />
-        </div>
-        <div class="form-group">
-          <label for="movieDesc">Descrição</label>
-          <textarea id="movieDesc" rows="3" placeholder="Sinopse ou notas pessoais..."></textarea>
-        </div>
-        <div class="modal-actions">
-          <button id="cancelModalBtn" class="btn-ghost" type="button">Cancelar</button>
-          <button class="btn-primary" type="submit">Guardar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <footer>talaide.to — Videoteca pessoal</footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-  <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
-  <script>
-    const STORAGE_KEY = "talaide_movies_v4";
-    const CATEGORIES = ["Todos", "Ação", "Drama", "Comédia", "Ficção Científica", "Documentário", "Outros"];
-
-    // =========================================================================
-    // FILMES PERMANENTES (ficam para sempre e visíveis em qualquer dispositivo)
-    // Para adicionar mais um filme: copia um bloco { ... }, cola abaixo com
-    // uma vírgula "," a separar e altera os dados.
-    // =========================================================================
-    const DEFAULT_MOVIES = [
-      {
-        id: "filme-1",
-        title: "Big Buck Bunny",
-        type: "Movie",
-        category: "Comédia",
-        year: "2026",
-        duration: "10",
-        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-        subtitleUrl: "",
-        poster: "",
-        description: "Filme de demonstração em formato MP4 com leitor Plyr."
-      }
-      // Exemplo de como acrescentar o próximo filme:
-      // ,{
-      //   id: "filme-2",
-      //   title: "Título do Filme",
-      //   type: "Movie",
-      //   category: "Ação",
-      //   year: "2026",
-      //   duration: "115",
-      //   videoUrl: "https://.../video.mp4",
-      //   subtitleUrl: "",
-      //   poster: "https://.../capa.jpg",
-      //   description: "Sinopse do filme."
-      // }
-    ];
-
-    let movies = loadMovies();
-    let activeCategory = "Todos";
-    let searchQuery = "";
-    let plyrInstance = null;
-    let hlsInstance = null;
-
-    const playerTitle = document.getElementById("playerTitle");
-    const playerMeta = document.getElementById("playerMeta");
-    const playerBox = document.getElementById("playerBox");
-    const playerDesc = document.getElementById("playerDesc");
-    const filtersEl = document.getElementById("filters");
-    const moviesGrid = document.getElementById("moviesGrid");
-    const searchInput = document.getElementById("searchInput");
-    const modalBackdrop = document.getElementById("modalBackdrop");
-    const openModalBtn = document.getElementById("openModalBtn");
-    const cancelModalBtn = document.getElementById("cancelModalBtn");
-    const movieForm = document.getElementById("movieForm");
-
-    function loadMovies() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return [...DEFAULT_MOVIES];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [...DEFAULT_MOVIES];
-      } catch {
-        return [...DEFAULT_MOVIES];
-      }
-    }
-
-    function saveMovies() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
-    }
-
-    function extractGoogleDriveId(input) {
-      if (!input) return null;
-      const trimmed = input.trim();
-
-      if (/^[a-zA-Z0-9_-]{20,}$/.test(trimmed)) {
-        return trimmed;
-      }
-
-      const matchFile = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-      if (matchFile) return matchFile[1];
-
-      const matchId = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-      if (matchId) return matchId[1];
-
-      return null;
-    }
-
-    function isHlsUrl(url) {
-      return /\.m3u8(\?.*)?$/i.test(String(url || "").trim());
-    }
-
-    function cleanupPlayers() {
-      if (hlsInstance) {
-        try { hlsInstance.destroy(); } catch (e) {}
-        hlsInstance = null;
-      }
-      if (plyrInstance) {
-        try
+          <label for="movieCategory">
