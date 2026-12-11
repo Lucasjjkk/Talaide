@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>talaide.to — Videoteca</title>
+  <!-- CSS do Plyr -->
+  <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
   <style>
     :root {
       --bg: #0b0d12;
@@ -15,6 +17,7 @@
       --accent-hover: #ff1e2d;
       --border: rgba(255, 255, 255, 0.09);
       --radius: 12px;
+      --plyr-color-main: #e50914;
     }
 
     * {
@@ -166,7 +169,8 @@
     }
 
     .player-box video,
-    .player-box iframe {
+    .player-box iframe,
+    .player-box .plyr {
       width: 100%;
       height: 100%;
       border: 0;
@@ -354,7 +358,7 @@
       <div class="player-header">
         <div>
           <div id="playerTitle" class="player-title">Seleciona um filme para reproduzir</div>
-          <div id="playerMeta" class="player-meta">Suporta links do Google Drive e ficheiros MP4/WebM</div>
+          <div id="playerMeta" class="player-meta">Plyr para MP4/WebM • Iframe para Google Drive</div>
         </div>
       </div>
       <div id="playerBox" class="player-box">
@@ -412,6 +416,8 @@
 
   <footer>talaide.to — Videoteca pessoal</footer>
 
+  <!-- JS do Plyr -->
+  <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
   <script>
     const STORAGE_KEY = "talaide_movies_v2";
     const CATEGORIES = ["Todos", "Ação", "Drama", "Comédia", "Ficção Científica", "Documentário", "Outros"];
@@ -424,13 +430,14 @@
         year: "2008",
         videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
         poster: "",
-        description: "Filme de demonstração em formato MP4. Substitui ou adiciona os teus próprios filmes."
+        description: "Filme de demonstração em formato MP4 com leitor Plyr."
       }
     ];
 
     let movies = loadMovies();
     let activeCategory = "Todos";
     let searchQuery = "";
+    let plyrInstance = null;
 
     const playerTitle = document.getElementById("playerTitle");
     const playerMeta = document.getElementById("playerMeta");
@@ -463,7 +470,6 @@
       if (!input) return null;
       const trimmed = input.trim();
 
-      // Aceita ID direto do Google Drive
       if (/^[a-zA-Z0-9_-]{20,}$/.test(trimmed)) {
         return trimmed;
       }
@@ -477,7 +483,18 @@
       return null;
     }
 
+    function destroyPlyr() {
+      if (plyrInstance) {
+        try {
+          plyrInstance.destroy();
+        } catch (e) {}
+        plyrInstance = null;
+      }
+    }
+
     function playMovie(movie) {
+      destroyPlyr();
+
       playerTitle.textContent = movie.title;
       const metaParts = [movie.category, movie.year].filter(Boolean);
       playerMeta.textContent = metaParts.length ? metaParts.join(" • ") : "Filme";
@@ -485,9 +502,30 @@
 
       const driveId = extractGoogleDriveId(movie.videoUrl);
       if (driveId) {
-        playerBox.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(driveId)}/preview" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+        // Google Drive usa iframe preview por restrição do navegador
+        playerBox.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(driveId)}/preview" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
       } else {
-        playerBox.innerHTML = `<video controls autoplay playsinline src="${escapeAttr(movie.videoUrl)}"></video>`;
+        // Vídeos diretos (MP4/WebM) usam o player Plyr
+        const posterAttr = movie.poster ? ` data-poster="${escapeAttr(movie.poster)}"` : "";
+        playerBox.innerHTML = `<video id="activePlayer" playsinline controls${posterAttr}><source src="${escapeAttr(movie.videoUrl)}" /></video>`;
+        const videoEl = document.getElementById("activePlayer");
+        if (window.Plyr && videoEl) {
+          plyrInstance = new Plyr(videoEl, {
+            controls: [
+              "play-large",
+              "play",
+              "progress",
+              "current-time",
+              "duration",
+              "mute",
+              "volume",
+              "settings",
+              "pip",
+              "fullscreen"
+            ]
+          });
+          plyrInstance.play().catch(() => {});
+        }
       }
 
       playerBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
