@@ -652,4 +652,88 @@
         return;
       }
 
-      moviesGrid.innerHTML = filtered.map((movie)
+      moviesGrid.innerHTML = filtered.map((movie) => {
+        const posterHtml = movie.poster
+          ? `<img src="${escapeAttr(movie.poster)}" alt="${escapeAttr(movie.title)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="poster-fallback" style="display:none;">Sem capa</div>`
+          : `<div class="poster-fallback">Sem capa</div>`;
+
+        return `
+          <article class="card">
+            <div class="poster">${posterHtml}</div>
+            <div class="card-body">
+              <span class="badge">${escapeHtml(movie.category || "Outros")}${movie.year ? ` • ${escapeHtml(movie.year)}` : ""}</span>
+              <h3 class="card-title">${escapeHtml(movie.title)}</h3>
+              <div class="card-actions">
+                <button type="button" class="btn-primary play-btn" data-id="${escapeAttr(movie.id)}">Ver</button>
+                <button type="button" class="btn-ghost del-btn" data-id="${escapeAttr(movie.id)}">Remover</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      moviesGrid.querySelectorAll(".play-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const found = movies.find((m) => m.id === btn.dataset.id);
+          if (found) playMovie(found);
+        });
+      });
+
+      moviesGrid.querySelectorAll(".del-btn").forEach((btn) => {
+        btn.addEventListener("click", () => deleteMovie(btn.dataset.id));
+      });
+    }
+
+    function render() {
+      renderFilters();
+      renderMovies();
+    }
+
+    openModalBtn.addEventListener("click", () => {
+      modalBackdrop.classList.add("open");
+      document.getElementById("movieTitle").focus();
+    });
+
+    cancelModalBtn.addEventListener("click", () => {
+      modalBackdrop.classList.remove("open");
+      movieForm.reset();
+    });
+
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) {
+        modalBackdrop.classList.remove("open");
+        movieForm.reset();
+      }
+    });
+
+    movieForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newMovie = {
+        id: "m-" + Date.now(),
+        title: document.getElementById("movieTitle").value.trim(),
+        category: document.getElementById("movieCategory").value,
+        year: document.getElementById("movieYear").value.trim(),
+        videoUrl: document.getElementById("movieUrl").value.trim(),
+        subtitleUrl: document.getElementById("movieSubtitle").value.trim(),
+        poster: document.getElementById("moviePoster").value.trim(),
+        description: document.getElementById("movieDesc").value.trim()
+      };
+
+      if (!newMovie.title || !newMovie.videoUrl) return;
+
+      movies.unshift(newMovie);
+      saveMovies();
+      render();
+      modalBackdrop.classList.remove("open");
+      movieForm.reset();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderMovies();
+    });
+
+    render();
+  </script>
+</body>
+</html>
