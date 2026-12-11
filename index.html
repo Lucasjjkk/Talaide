@@ -32,6 +32,8 @@
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: auto;
     }
 
     header {
@@ -289,6 +291,7 @@
       justify-content: center;
       padding: 16px;
       z-index: 40;
+      overflow-y: auto;
     }
 
     .modal-backdrop.open {
@@ -302,6 +305,8 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
 
     .modal h2 {
@@ -358,7 +363,7 @@
       <div class="player-header">
         <div>
           <div id="playerTitle" class="player-title">Seleciona um filme para reproduzir</div>
-          <div id="playerMeta" class="player-meta">Plyr para MP4/WebM • Iframe para Google Drive</div>
+          <div id="playerMeta" class="player-meta">Plyr + HLS (.m3u8) para streams e MP4/WebM • Iframe para Google Drive</div>
         </div>
       </div>
       <div id="playerBox" class="player-box">
@@ -395,8 +400,12 @@
           <input id="movieYear" type="number" min="1888" max="2100" placeholder="2025" />
         </div>
         <div class="form-group">
-          <label for="movieUrl">Link do Google Drive ou URL direto do vídeo (MP4/WebM) *</label>
-          <input id="movieUrl" type="text" required placeholder="https://drive.google.com/file/d/... ou .../video.mp4" />
+          <label for="movieUrl">URL do stream (.m3u8), vídeo direto (.mp4/.webm) ou Google Drive *</label>
+          <input id="movieUrl" type="text" required placeholder="https://.../stream.m3u8, .../video.mp4 ou Google Drive" />
+        </div>
+        <div class="form-group">
+          <label for="movieSubtitle">URL de legendas (.vtt, opcional)</label>
+          <input id="movieSubtitle" type="url" placeholder="https://.../legendas.vtt" />
         </div>
         <div class="form-group">
           <label for="moviePoster">URL da capa (opcional)</label>
@@ -416,7 +425,8 @@
 
   <footer>talaide.to — Videoteca pessoal</footer>
 
-  <!-- JS do Plyr -->
+  <!-- JS do Hls.js e Plyr -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
   <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
   <script>
     const STORAGE_KEY = "talaide_movies_v2";
@@ -429,6 +439,7 @@
         category: "Comédia",
         year: "2008",
         videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+        subtitleUrl: "",
         poster: "",
         description: "Filme de demonstração em formato MP4 com leitor Plyr."
       }
@@ -438,6 +449,7 @@
     let activeCategory = "Todos";
     let searchQuery = "";
     let plyrInstance = null;
+    let hlsInstance = null;
 
     const playerTitle = document.getElementById("playerTitle");
     const playerMeta = document.getElementById("playerMeta");
@@ -483,7 +495,17 @@
       return null;
     }
 
-    function destroyPlyr() {
+    function isHlsUrl(url) {
+      return /\.m3u8(\?.*)?$/i.test(String(url || "").trim());
+    }
+
+    function cleanupPlayers() {
+      if (hlsInstance) {
+        try {
+          hlsInstance.destroy();
+        } catch (e) {}
+        hlsInstance = null;
+      }
       if (plyrInstance) {
         try {
           plyrInstance.destroy();
@@ -492,8 +514,34 @@
       }
     }
 
+    function initPlyrForVideo(videoEl, options = {}) {
+      if (!window.Plyr || !videoEl) return;
+      plyrInstance = new Plyr(videoEl, {
+        controls: [
+          "play-large",
+          "play",
+          "progress",
+          "current-time",
+          "duration",
+          "mute",
+          "volume",
+          "captions",
+          "settings",
+          "pip",
+          "fullscreen"
+        ],
+        fullscreen: {
+          enabled: true,
+          fallback: true,
+          iosNative: false
+        },
+        ...options
+      });
+      plyrInstance.play().catch(() => {});
+    }
+
     function playMovie(movie) {
-      destroyPlyr();
+      cleanupPlayers();
 
       playerTitle.textContent = movie.title;
       const metaParts = [movie.category, movie.year].filter(Boolean);
@@ -502,29 +550,54 @@
 
       const driveId = extractGoogleDriveId(movie.videoUrl);
       if (driveId) {
-        // Google Drive usa iframe preview por restrição do navegador
         playerBox.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(driveId)}/preview" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
       } else {
-        // Vídeos diretos (MP4/WebM) usam o player Plyr
         const posterAttr = movie.poster ? ` data-poster="${escapeAttr(movie.poster)}"` : "";
-        playerBox.innerHTML = `<video id="activePlayer" playsinline controls${posterAttr}><source src="${escapeAttr(movie.videoUrl)}" /></video>`;
-        const videoEl = document.getElementById("activePlayer");
-        if (window.Plyr && videoEl) {
-          plyrInstance = new Plyr(videoEl, {
-            controls: [
-              "play-large",
-              "play",
-              "progress",
-              "current-time",
-              "duration",
-              "mute",
-              "volume",
-              "settings",
-              "pip",
-              "fullscreen"
-            ]
-          });
-          plyrInstance.play().catch(() => {});
+        const trackHtml = movie.subtitleUrl
+          ? `<track kind="subtitles" label="Legendas" srclang="pt" src="${escapeAttr(movie.subtitleUrl)}" default />`
+          : "";
+
+        if (isHlsUrl(movie.videoUrl)) {
+          playerBox.innerHTML = `<video id="activePlayer" playsinline controls crossorigin="anonymous"${posterAttr}>${trackHtml}</video>`;
+          const videoEl = document.getElementById("activePlayer");
+
+          if (window.Hls && window.Hls.isSupported()) {
+            hlsInstance = new window.Hls();
+            hlsInstance.loadSource(movie.videoUrl.trim());
+            hlsInstance.attachMedia(videoEl);
+
+            hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, (_, data) => {
+              const levels = (data.levels || []).map((lvl) => lvl.height).filter(Boolean);
+              const uniqueHeights = [...new Set(levels)].sort((a, b) => b - a);
+
+              const plyrOpts = uniqueHeights.length > 1
+                ? {
+                    quality: {
+                      default: uniqueHeights[0],
+                      options: uniqueHeights,
+                      forced: true,
+                      onChange: (newQuality) => {
+                        if (!hlsInstance) return;
+                        const levelIndex = hlsInstance.levels.findIndex((l) => l.height === newQuality);
+                        hlsInstance.currentLevel = levelIndex;
+                      }
+                    }
+                  }
+                : {};
+
+              initPlyrForVideo(videoEl, plyrOpts);
+            });
+          } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
+            videoEl.src = movie.videoUrl.trim();
+            initPlyrForVideo(videoEl);
+          } else {
+            videoEl.src = movie.videoUrl.trim();
+            initPlyrForVideo(videoEl);
+          }
+        } else {
+          playerBox.innerHTML = `<video id="activePlayer" playsinline controls crossorigin="anonymous"${posterAttr}><source src="${escapeAttr(movie.videoUrl)}" />${trackHtml}</video>`;
+          const videoEl = document.getElementById("activePlayer");
+          initPlyrForVideo(videoEl);
         }
       }
 
@@ -579,87 +652,4 @@
         return;
       }
 
-      moviesGrid.innerHTML = filtered.map((movie) => {
-        const posterHtml = movie.poster
-          ? `<img src="${escapeAttr(movie.poster)}" alt="${escapeAttr(movie.title)}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" /><div class="poster-fallback" style="display:none;">Sem capa</div>`
-          : `<div class="poster-fallback">Sem capa</div>`;
-
-        return `
-          <article class="card">
-            <div class="poster">${posterHtml}</div>
-            <div class="card-body">
-              <span class="badge">${escapeHtml(movie.category || "Outros")}${movie.year ? ` • ${escapeHtml(movie.year)}` : ""}</span>
-              <h3 class="card-title">${escapeHtml(movie.title)}</h3>
-              <div class="card-actions">
-                <button type="button" class="btn-primary play-btn" data-id="${escapeAttr(movie.id)}">Ver</button>
-                <button type="button" class="btn-ghost del-btn" data-id="${escapeAttr(movie.id)}">Remover</button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
-
-      moviesGrid.querySelectorAll(".play-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const found = movies.find((m) => m.id === btn.dataset.id);
-          if (found) playMovie(found);
-        });
-      });
-
-      moviesGrid.querySelectorAll(".del-btn").forEach((btn) => {
-        btn.addEventListener("click", () => deleteMovie(btn.dataset.id));
-      });
-    }
-
-    function render() {
-      renderFilters();
-      renderMovies();
-    }
-
-    openModalBtn.addEventListener("click", () => {
-      modalBackdrop.classList.add("open");
-      document.getElementById("movieTitle").focus();
-    });
-
-    cancelModalBtn.addEventListener("click", () => {
-      modalBackdrop.classList.remove("open");
-      movieForm.reset();
-    });
-
-    modalBackdrop.addEventListener("click", (e) => {
-      if (e.target === modalBackdrop) {
-        modalBackdrop.classList.remove("open");
-        movieForm.reset();
-      }
-    });
-
-    movieForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const newMovie = {
-        id: "m-" + Date.now(),
-        title: document.getElementById("movieTitle").value.trim(),
-        category: document.getElementById("movieCategory").value,
-        year: document.getElementById("movieYear").value.trim(),
-        videoUrl: document.getElementById("movieUrl").value.trim(),
-        poster: document.getElementById("moviePoster").value.trim(),
-        description: document.getElementById("movieDesc").value.trim()
-      };
-
-      if (!newMovie.title || !newMovie.videoUrl) return;
-
-      movies.unshift(newMovie);
-      saveMovies();
-      render();
-      modalBackdrop.classList.remove("open");
-      movieForm.reset();
-    });
-
-    searchInput.addEventListener("input", (e) => {
-      searchQuery = e.target.value;
-      renderMovies();
-    });
-
-    render();
-  </script>
-</body>
-</html>
+      moviesGrid.innerHTML = filtered.map((movie)
