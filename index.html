@@ -1,849 +1,813 @@
 
 <!DOCTYPE html>
-<html lang="pt-PT">
+<html lang="pt">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>talaide.to — Videoteca</title>
-<link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>talaide.to — Videoteca</title>
 
-<style>
-:root {
-  --bg:#070a10;
-  --surface:#101521;
-  --surface-2:#171e2e;
-  --text:#f3f6fb;
-  --muted:#8b97ad;
-  --accent:#f5b400;
-  --border:rgba(255,255,255,.08);
-  --radius:10px;
-  --plyr-color-main:#f5b400;
-}
-* {box-sizing:border-box;margin:0;padding:0}
-body {
-  font-family:system-ui,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-  line-height:1.4;
-  min-height:100vh;
-  overflow-x:hidden;
-}
-header {
-  position:sticky;top:0;z-index:30;
-  background:#0c1019;
-  border-bottom:1px solid var(--border);
-  padding:12px 16px;
-}
-.header-inner {
-  max-width:1200px;margin:auto;
-  display:flex;align-items:center;
-  justify-content:space-between;gap:10px;
-}
-.header-left,.header-right {
-  display:flex;align-items:center;gap:10px;
-}
-.icon-btn {
-  width:38px;height:38px;
-  display:inline-flex;align-items:center;justify-content:center;
-  background:transparent;border:0;border-radius:8px;
-  color:var(--text);font-size:1.35rem;cursor:pointer;
-}
-.icon-btn:hover {background:var(--surface-2)}
-.brand {
-  display:flex;align-items:center;gap:8px;
-  font-size:1.45rem;font-weight:800;
-  color:var(--text);text-decoration:none;
-}
-.brand-icon,.section-icon {
-  display:inline-flex;align-items:center;justify-content:center;
-  background:var(--accent);color:#070a10;
-  font-weight:900;border-radius:5px;padding:2px 6px;
-}
-.add-mini-btn {
-  background:var(--surface-2);color:var(--text);
-  border:1px solid var(--border);border-radius:8px;
-  padding:7px 11px;font-weight:700;cursor:pointer;
-}
-.add-mini-btn:hover {background:var(--accent);color:#070a10}
-.search-bar-wrap {
-  max-width:1200px;margin:10px auto 0;display:none;
-}
-.search-bar-wrap.open {display:block}
-.search-bar-wrap input {
-  width:100%;padding:10px 14px;
-  background:var(--surface-2);color:var(--text);
-  border:1px solid var(--border);border-radius:8px;
-}
-main {max-width:1200px;margin:auto;padding:20px 14px 60px}
-.player-section {
-  background:var(--surface);border:1px solid var(--border);
-  border-radius:var(--radius);padding:14px;margin-bottom:22px;
-  display:none;
-}
-.player-section.active {display:block}
-.player-header {
-  display:flex;flex-wrap:wrap;justify-content:space-between;
-  align-items:center;gap:10px;margin-bottom:12px;
-}
-.player-title {font-size:1.1rem;font-weight:700}
-.player-meta,.player-desc {color:var(--muted);font-size:.85rem}
-.player-box {
-  position:relative;width:100%;aspect-ratio:16/9;
-  background:#000;border-radius:8px;overflow:hidden;
-}
-.player-box video,.player-box iframe,.player-box .plyr {
-  width:100%;height:100%;border:0;display:block;
-}
-.player-desc {margin-top:10px;font-size:.9rem}
-.section-heading {display:flex;justify-content:center;margin-bottom:18px}
-.section-title {
-  display:flex;align-items:center;gap:8px;
-  font-size:1.1rem;font-weight:800;letter-spacing:.04em;
-}
-.grid {
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
-}
-@media(min-width:700px) {
-  .grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-}
-@media(min-width:1024px) {
-  .grid {grid-template-columns:repeat(5,minmax(0,1fr))}
-}
-.card {display:flex;flex-direction:column;cursor:pointer}
-.poster {
-  aspect-ratio:2/3;background:var(--surface);
-  border:1px solid var(--border);border-radius:var(--radius);
-  overflow:hidden;margin-bottom:8px;
-}
-.poster img {width:100%;height:100%;object-fit:cover;display:block}
-.poster-fallback {
-  width:100%;height:100%;display:flex;
-  align-items:center;justify-content:center;
-  padding:12px;text-align:center;color:var(--muted);
-  background:linear-gradient(180deg,#161e2e,#0b0f18);
-}
-.card-meta {
-  display:flex;align-items:center;justify-content:space-between;
-  gap:6px;font-size:.8rem;color:var(--muted);margin-bottom:5px;
-}
-.card-type {
-  border:1px solid rgba(255,255,255,.25);
-  color:#cfd8e8;padding:1px 6px;border-radius:4px;font-size:.72rem;
-}
-.card-title {
-  font-size:.94rem;font-weight:700;display:-webkit-box;
-  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-}
-.drawer-backdrop,.modal-backdrop {
-  position:fixed;inset:0;background:rgba(0,0,0,.78);
-  display:none;z-index:50;
-}
-.drawer-backdrop.open {display:block}
-.drawer {
-  position:fixed;top:0;left:0;bottom:0;width:260px;
-  background:var(--surface);border-right:1px solid var(--border);
-  padding:20px 16px;z-index:60;
-  display:flex;flex-direction:column;gap:10px;
-}
-.drawer-link {
-  text-align:left;width:100%;background:transparent;
-  color:var(--text);border:1px solid transparent;
-  border-radius:8px;padding:10px 12px;font-weight:600;cursor:pointer;
-}
-.drawer-link:hover,.drawer-link.active {
-  background:var(--surface-2);border-color:var(--border);color:var(--accent);
-}
-.modal-backdrop.open {
-  display:flex;align-items:center;justify-content:center;
-  padding:16px;overflow-y:auto;
-}
-.modal {
-  width:100%;max-width:480px;background:var(--surface);
-  border:1px solid var(--border);border-radius:var(--radius);
-  padding:20px;max-height:90vh;overflow-y:auto;
-}
-.modal h2 {font-size:1.15rem;margin-bottom:14px}
-.form-group {margin-bottom:12px}
-.form-group label {
-  display:block;font-size:.85rem;color:var(--muted);margin-bottom:5px;
-}
-.form-group input,.form-group select,.form-group textarea {
-  width:100%;padding:9px 12px;border-radius:8px;
-  border:1px solid var(--border);background:var(--surface-2);
-  color:var(--text);font:inherit;
-}
-.modal-actions {display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
-.btn-primary {
-  background:var(--accent);color:#070a10;border:0;
-  border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;
-}
-.btn-ghost {
-  background:var(--surface-2);color:var(--text);
-  border:1px solid var(--border);border-radius:8px;
-  padding:9px 14px;font-weight:600;cursor:pointer;
-}
-footer {
-  text-align:center;color:var(--muted);font-size:.82rem;
-  padding:24px 16px;border-top:1px solid var(--border);
-}
-</style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plyr@3.7.8/dist/plyr.css">
+
+  <style>
+    :root {
+      --bg: #080d18;
+      --panel: #111a2b;
+      --panel2: #172238;
+      --gold: #d7ad50;
+      --text: #f4f4f4;
+      --muted: #9ba8bd;
+      --border: #26344d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    button {
+      cursor: pointer;
+      border: 0;
+    }
+
+    header {
+      height: 70px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #0d1525;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .menu-btn, .search-btn {
+      color: white;
+      background: transparent;
+      font-size: 24px;
+    }
+
+    .logo {
+      color: var(--gold);
+      font-size: 23px;
+      font-weight: bold;
+      margin-right: auto;
+    }
+
+    .header-search {
+      display: none;
+      width: min(250px, 40vw);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      color: white;
+      background: var(--panel);
+    }
+
+    .header-search.show { display: block; }
+
+    .add-btn {
+      padding: 10px 15px;
+      border-radius: 8px;
+      background: var(--gold);
+      color: #17120a;
+      font-weight: bold;
+    }
+
+    .drawer {
+      position: fixed;
+      z-index: 8;
+      left: -280px;
+      top: 70px;
+      bottom: 0;
+      width: 260px;
+      padding: 20px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      transition: left .25s;
+    }
+
+    .drawer.open { left: 0; }
+
+    .drawer h3 { color: var(--gold); }
+
+    .filter-btn {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      margin: 8px 0;
+      text-align: left;
+      border-radius: 7px;
+      color: white;
+      background: var(--panel2);
+    }
+
+    .filter-btn.active {
+      background: var(--gold);
+      color: #17120a;
+    }
+
+    main {
+      width: min(1200px, 94%);
+      margin: 25px auto;
+    }
+
+    .section-title {
+      color: var(--gold);
+      margin: 25px 0 15px;
+    }
+
+    .player-section {
+      padding: 15px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 30px;
+    }
+
+    .player-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .player-box video,
+    .player-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .player-placeholder {
+      color: var(--muted);
+      text-align: center;
+      padding: 20px;
+    }
+
+    .player-title {
+      color: var(--gold);
+      margin: 15px 0 5px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 18px;
+    }
+
+    .movie-card {
+      overflow: hidden;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform .2s, border-color .2s;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--gold);
+    }
+
+    .movie-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      background: var(--panel2);
+    }
+
+    .movie-info { padding: 10px; }
+
+    .movie-info h3 {
+      font-size: 15px;
+      margin: 0 0 7px;
+    }
+
+    .movie-info p {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 0;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(0,0,0,.8);
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal.show {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .modal-content {
+      width: min(500px, 100%);
+      padding: 22px;
+      margin: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .modal-content h2 { color: var(--gold); }
+
+    .form-group { margin: 14px 0; }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 11px;
+      color: white;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+
+    .form-group textarea {
+      min-height: 75px;
+      resize: vertical;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .form-actions button {
+      flex: 1;
+      padding: 12px;
+      border-radius: 7px;
+      font-weight: bold;
+    }
+
+    .save-btn {
+      color: #17120a;
+      background: var(--gold);
+    }
+
+    .cancel-btn {
+      color: white;
+      background: #344158;
+    }
+
+    .empty-message {
+      color: var(--muted);
+      padding: 20px 0;
+    }
+
+    @media (max-width: 500px) {
+      header { padding: 0 12px; gap: 10px; }
+      .logo { font-size: 19px; }
+      .add-btn { padding: 9px 10px; }
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    }
+  </style>
 </head>
 
 <body>
+
 <header>
-  <div class="header-inner">
-    <div class="header-left">
-      <button id="menuBtn" class="icon-btn">☰</button>
-      <a class="brand" href="#"><span class="brand-icon">▶</span>talaide</a>
-    </div>
-    <div class="header-right">
-      <button id="toggleSearchBtn" class="icon-btn">🔍</button>
-      <button id="openModalBtn" class="add-mini-btn">+ Adicionar</button>
-    </div>
-  </div>
-  <div id="searchBarWrap" class="search-bar-wrap">
-    <input id="searchInput" type="search" placeholder="Pesquisar...">
-  </div>
+  <button class="menu-btn" id="menuBtn" aria-label="Abrir menu">☰</button>
+  <div class="logo">talaide.to</div>
+  <input id="searchInput" class="header-search" type="search" placeholder="Pesquisar...">
+  <button class="search-btn" id="searchBtn" aria-label="Pesquisar">⌕</button>
+  <button class="add-btn" id="openModalBtn">+ Adicionar</button>
 </header>
 
-<div id="drawerBackdrop" class="drawer-backdrop">
-  <nav class="drawer">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <strong>talaide.to</strong>
-      <button id="closeDrawerBtn" class="btn-ghost">✕</button>
-    </div>
-    <button class="drawer-link active" data-type="Todos">Todos</button>
-    <button class="drawer-link" data-type="Movie">Movie</button>
-    <button class="drawer-link" data-type="Series">Series</button>
-  </nav>
-</div>
+<nav class="drawer" id="drawer">
+  <h3>Filtrar biblioteca</h3>
+  <button class="filter-btn active" data-filter="all">Todos</button>
+  <button class="filter-btn" data-filter="Movie">Filmes</button>
+  <button class="filter-btn" data-filter="Series">Séries</button>
+</nav>
 
 <main>
-  <section id="playerSection" class="player-section">
-    <div class="player-header">
-      <div>
-        <div id="playerTitle" class="player-title"></div>
-        <div id="playerMeta" class="player-meta"></div>
+  <section class="player-section">
+    <h2 class="section-title">Reprodutor</h2>
+    <div class="player-box" id="playerBox">
+      <div class="player-placeholder">
+        Escolhe um filme ou uma série para começar.
       </div>
-      <button id="closePlayerBtn" class="btn-ghost">Fechar</button>
     </div>
-    <div id="playerBox" class="player-box"></div>
-    <p id="playerDesc" class="player-desc"></p>
+    <h3 class="player-title" id="playerTitle">Nenhum conteúdo selecionado</h3>
+    <p id="playerDescription" class="empty-message"></p>
   </section>
 
-  <div class="section-heading">
-    <h1 class="section-title">
-      <span class="section-icon">▶</span>
-      LATEST MOVIES
-    </h1>
-  </div>
-  <div id="moviesGrid" class="grid"></div>
+  <h2 class="section-title">A minha videoteca</h2>
+  <div class="grid" id="movieGrid"></div>
+  <p id="emptyMessage" class="empty-message" hidden>Não foram encontrados conteúdos.</p>
 </main>
 
-<div id="modalBackdrop" class="modal-backdrop">
-  <div class="modal">
-    <h2>Adicionar Filme</h2>
-    <form id="movieForm">
+<div class="modal" id="addModal">
+  <div class="modal-content">
+    <h2>Adicionar conteúdo</h2>
+
+    <form id="addForm">
       <div class="form-group">
-        <label>Título *</label>
-        <input id="movieTitle" required placeholder="Nome do filme">
+        <label for="movieTitle">Título</label>
+        <input id="movieTitle" required maxlength="100">
       </div>
+
       <div class="form-group">
-        <label>Tipo</label>
+        <label for="movieType">Tipo</label>
         <select id="movieType">
-          <option value="Movie">Movie</option>
-          <option value="Series">Series</option>
+          <option value="Movie">Filme</option>
+          <option value="Series">Série</option>
         </select>
       </div>
+
       <div class="form-group">
-        <label>Ano</label>
-        <input id="movieYear" type="number" placeholder="2026">
+        <label for="movieYear">Ano</label>
+        <input id="movieYear" type="number" min="1888" max="2100" value="2026">
       </div>
+
       <div class="form-group">
-        <label>Duração (min)</label>
-        <input id="movieDuration" type="number" placeholder="96">
+        <label for="movieDuration">Duração (minutos)</label>
+        <input id="movieDuration" type="number" min="1" value="100">
       </div>
+
       <div class="form-group">
-        <label>URL do vídeo ou Google Drive *</label>
-        <input id="movieUrl" required placeholder="https://...">
+        <label for="movieVideoUrl">Link do vídeo</label>
+        <input id="movieVideoUrl" type="url" placeholder="https://..." required>
       </div>
+
       <div class="form-group">
-        <label>URL das legendas (.vtt)</label>
-        <input id="movieSubtitle" type="url">
+        <label for="movieSourceType">Tipo de reprodução</label>
+        <select id="movieSourceType">
+          <option value="auto">Detetar automaticamente</option>
+          <option value="embed">Link Embed / Iframe</option>
+          <option value="direct">Vídeo direto (MP4)</option>
+          <option value="hls">Stream HLS (M3U8)</option>
+        </select>
       </div>
+
       <div class="form-group">
-        <label>URL do poster</label>
-        <input id="moviePoster" type="url">
+        <label for="movieSubtitleUrl">Link de legendas (opcional)</label>
+        <input id="movieSubtitleUrl" type="url" placeholder="https://...">
       </div>
+
       <div class="form-group">
-        <label>Descrição</label>
-        <textarea id="movieDesc" rows="3"></textarea>
+        <label for="moviePoster">Link do poster</label>
+        <input id="moviePoster" type="url" placeholder="https://...">
       </div>
-      <div class="modal-actions">
-        <button id="cancelModalBtn" class="btn-ghost" type="button">Cancelar</button>
-        <button class="btn-primary" type="submit">Guardar</button>
+
+      <div class="form-group">
+        <label for="movieDescription">Descrição</label>
+        <textarea id="movieDescription"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="save-btn">Guardar</button>
+        <button type="button" class="cancel-btn" id="closeModalBtn">Cancelar</button>
       </div>
     </form>
   </div>
 </div>
 
-<footer>talaide.to</footer>
-
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-<script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plyr@3.7.8/dist/plyr.polyfilled.js"></script>
 
 <script>
-// FILMES INCLUÍDOS NO CÓDIGO
-// Substitui os nomes e links pelos teus conteúdos autorizados.
-
 const DEFAULT_MOVIES = [
   {
-    id:"filme-1",
-    title:"velocidade furiosa",
-    type:"Movie",
-    year:"2026",
-    duration:"100",
-    videoUrl:"https://megaembedapi.site/embed/tt2820852",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_1",
-    description:"Sinopse do filme 1."
+    id: "filme-1",
+    title: "velocidade furiosa",
+    type: "Movie",
+    year: 2026,
+    duration: 100,
+    videoUrl: "https://megaembedapi.site/embed/tt2820852",
+    sourceType: "embed",
+    subtitleUrl: "",
+    poster: "",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-2",
-    title:"Nome do Filme 2",
-    type:"Movie",
-    year:"2026",
-    duration:"95",
-    videoUrl:"LINK_DO_VIDEO_2",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_2",
-    description:"Sinopse do filme 2."
+    id: "filme-2", title: "Nome do Filme 2", type: "Movie",
+    year: 2026, duration: 95, videoUrl: "LINK_DO_VIDEO_2",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_2",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-3",
-    title:"Nome do Filme 3",
-    type:"Movie",
-    year:"2026",
-    duration:"110",
-    videoUrl:"LINK_DO_VIDEO_3",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_3",
-    description:"Sinopse do filme 3."
+    id: "filme-3", title: "Nome do Filme 3", type: "Movie",
+    year: 2026, duration: 110, videoUrl: "LINK_DO_VIDEO_3",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_3",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-4",
-    title:"Nome do Filme 4",
-    type:"Movie",
-    year:"2026",
-    duration:"90",
-    videoUrl:"LINK_DO_VIDEO_4",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_4",
-    description:"Sinopse do filme 4."
+    id: "filme-4", title: "Nome do Filme 4", type: "Movie",
+    year: 2026, duration: 90, videoUrl: "LINK_DO_VIDEO_4",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_4",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-5",
-    title:"Nome do Filme 5",
-    type:"Movie",
-    year:"2026",
-    duration:"105",
-    videoUrl:"LINK_DO_VIDEO_5",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_5",
-    description:"Sinopse do filme 5."
+    id: "filme-5", title: "Nome do Filme 5", type: "Movie",
+    year: 2026, duration: 105, videoUrl: "LINK_DO_VIDEO_5",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_5",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-6",
-    title:"Nome do Filme 6",
-    type:"Movie",
-    year:"2026",
-    duration:"100",
-    videoUrl:"LINK_DO_VIDEO_6",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_6",
-    description:"Sinopse do filme 6."
+    id: "filme-6", title: "Nome do Filme 6", type: "Movie",
+    year: 2026, duration: 100, videoUrl: "LINK_DO_VIDEO_6",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_6",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-7",
-    title:"Nome do Filme 7",
-    type:"Movie",
-    year:"2026",
-    duration:"100",
-    videoUrl:"LINK_DO_VIDEO_7",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_7",
-    description:"Sinopse do filme 7."
+    id: "filme-7", title: "Nome do Filme 7", type: "Movie",
+    year: 2026, duration: 100, videoUrl: "LINK_DO_VIDEO_7",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_7",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-8",
-    title:"Nome do Filme 8",
-    type:"Movie",
-    year:"2026",
-    duration:"100",
-    videoUrl:"LINK_DO_VIDEO_8",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_8",
-    description:"Sinopse do filme 8."
+    id: "filme-8", title: "Nome do Filme 8", type: "Movie",
+    year: 2026, duration: 100, videoUrl: "LINK_DO_VIDEO_8",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_8",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-9",
-    title:"Nome do Filme 9",
-    type:"Movie",
-    year:"2026",
-    duration:"100",
-    videoUrl:"LINK_DO_VIDEO_9",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_9",
-    description:"Sinopse do filme 9."
+    id: "filme-9", title: "Nome do Filme 9", type: "Movie",
+    year: 2026, duration: 100, videoUrl: "LINK_DO_VIDEO_9",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_9",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-10",
-    title:"Nome do Filme 10",
-    type:"Movie",
-    year:"2026",
-    duration:"100",
-    videoUrl:"LINK_DO_VIDEO_10",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_10",
-    description:"Sinopse do filme 10."
+    id: "filme-10", title: "Nome do Filme 10", type: "Movie",
+    year: 2026, duration: 100, videoUrl: "LINK_DO_VIDEO_10",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_10",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-11",
-    title:"Nome do Filme 11",
-    type:"Movie",
-    year:"2026",
-    duration:"100",
-    videoUrl:"LINK_DO_VIDEO_11",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_11",
-    description:"Sinopse do filme 11."
+    id: "filme-11", title: "Nome do Filme 11", type: "Movie",
+    year: 2026, duration: 100, videoUrl: "LINK_DO_VIDEO_11",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_11",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-12",
-    title:"Nome do Filme 12",
-    type:"Movie",
-    year:"2026",
-    duration:"100",
-    videoUrl:"LINK_DO_VIDEO_12",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_12",
-    description:"Sinopse do filme 12."
+    id: "filme-12", title: "Nome do Filme 12", type: "Movie",
+    year: 2026, duration: 100, videoUrl: "LINK_DO_VIDEO_12",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_12",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-13",
-    title:"Nome do Filme 13",
-    type:"Movie",
-    year:"2026",
-    duration:"100",
-    videoUrl:"LINK_DO_VIDEO_13",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_13",
-    description:"Sinopse do filme 13."
+    id: "filme-13", title: "Nome do Filme 13", type: "Movie",
+    year: 2026, duration: 100, videoUrl: "LINK_DO_VIDEO_13",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_13",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-14",
-    title:"Nome do Filme 14",
-    type:"Movie",
-    year:"2026",
-    duration:"100",
-    videoUrl:"LINK_DO_VIDEO_14",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_14",
-    description:"Sinopse do filme 14."
+    id: "filme-14", title: "Nome do Filme 14", type: "Movie",
+    year: 2026, duration: 100, videoUrl: "LINK_DO_VIDEO_14",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_14",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-15",
-    title:"Nome do Filme 15",
-    type:"Movie",
-    year:"2026",
-    duration:"100",
-    videoUrl:"LINK_DO_VIDEO_15",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_15",
-    description:"Sinopse do filme 15."
+    id: "filme-15", title: "Nome do Filme 15", type: "Movie",
+    year: 2026, duration: 100, videoUrl: "LINK_DO_VIDEO_15",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_15",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-16",
-    title:"Nome do Filme 16",
-    type:"Movie",
-    year:"2026",
-    duration:"100",
-    videoUrl:"LINK_DO_VIDEO_16",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_16",
-    description:"Sinopse do filme 16."
+    id: "filme-16", title: "Nome do Filme 16", type: "Movie",
+    year: 2026, duration: 100, videoUrl: "LINK_DO_VIDEO_16",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_16",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-17",
-    title:"Nome do Filme 17",
-    type:"Movie",
-    year:"2026",
-    duration:"100",
-    videoUrl:"LINK_DO_VIDEO_17",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_17",
-    description:"Sinopse do filme 17."
+    id: "filme-17", title: "Nome do Filme 17", type: "Movie",
+    year: 2026, duration: 100, videoUrl: "LINK_DO_VIDEO_17",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_17",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-18",
-    title:"Nome do Filme 18",
-    type:"Movie",
-    year:"2026",
-    duration:"100",
-    videoUrl:"LINK_DO_VIDEO_18",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_18",
-    description:"Sinopse do filme 18."
+    id: "filme-18", title: "Nome do Filme 18", type: "Movie",
+    year: 2026, duration: 100, videoUrl: "LINK_DO_VIDEO_18",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_18",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-19",
-    title:"Nome do Filme 19",
-    type:"Movie",
-    year:"2026",
-    duration:"100",
-    videoUrl:"LINK_DO_VIDEO_19",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_19",
-    description:"Sinopse do filme 19."
+    id: "filme-19", title: "Nome do Filme 19", type: "Movie",
+    year: 2026, duration: 100, videoUrl: "LINK_DO_VIDEO_19",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_19",
+    description: "Descrição do filme."
   },
   {
-    id:"filme-20",
-    title:"Nome do Filme 20",
-    type:"Movie",
-    year:"2026",
-    duration:"100",
-    videoUrl:"LINK_DO_VIDEO_20",
-    subtitleUrl:"",
-    poster:"LINK_DO_POSTER_20",
-    description:"Sinopse do filme 20."
+    id: "filme-20", title: "Nome do Filme 20", type: "Movie",
+    year: 2026, duration: 100, videoUrl: "LINK_DO_VIDEO_20",
+    sourceType: "auto", subtitleUrl: "", poster: "LINK_DO_POSTER_20",
+    description: "Descrição do filme."
   }
 ];
 
-// NÃO UTILIZA LOCALSTORAGE NEM GUARDA DADOS PERMANENTEMENTE.
 let movies = [...DEFAULT_MOVIES];
-let activeType = "Todos";
-let searchQuery = "";
-let plyrInstance = null;
-let hlsInstance = null;
+let currentFilter = "all";
+let hlsPlayer = null;
+let plyrPlayer = null;
 
-const playerSection = document.getElementById("playerSection");
-const playerTitle = document.getElementById("playerTitle");
-const playerMeta = document.getElementById("playerMeta");
+const movieGrid = document.getElementById("movieGrid");
 const playerBox = document.getElementById("playerBox");
-const playerDesc = document.getElementById("playerDesc");
-const moviesGrid = document.getElementById("moviesGrid");
-const searchInput = document.getElementById("searchInput");
-const searchBarWrap = document.getElementById("searchBarWrap");
-const drawerBackdrop = document.getElementById("drawerBackdrop");
-const modalBackdrop = document.getElementById("modalBackdrop");
-const movieForm = document.getElementById("movieForm");
+const addModal = document.getElementById("addModal");
 
-function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g,"&amp;")
-    .replace(/</g,"&lt;")
-    .replace(/>/g,"&gt;")
-    .replace(/"/g,"&quot;");
+function safeUrl(value) {
+  try {
+    const url = new URL(value);
+    return ["https:", "http:"].includes(url.protocol) ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
-function escapeAttr(str) {
-  return escapeHtml(str).replace(/'/g,"&#39;");
-}
-
-function extractGoogleDriveId(input) {
-  if (!input) return null;
-  const trimmed = input.trim();
-
-  if (/^[a-zA-Z0-9_-]{20,}$/.test(trimmed)) return trimmed;
-
-  const matchFile = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-  if (matchFile) return matchFile[1];
-
-  const matchId = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-  if (matchId) return matchId[1];
-
-  return null;
+function extractGoogleDriveId(url) {
+  const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+                url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  return match ? match[1] : null;
 }
 
 function isHlsUrl(url) {
-  return /\.m3u8(\?.*)?$/i.test(String(url || "").trim());
+  return /\.m3u8(?:$|[?#])/i.test(url);
+}
+
+function isEmbedUrl(url) {
+  try {
+    const parsed = new URL(url);
+    return /\/embed(?:\/|$)/i.test(parsed.pathname) ||
+           /\/e\/[^/]+/i.test(parsed.pathname) ||
+           parsed.searchParams.has("embed") ||
+           parsed.searchParams.has("player");
+  } catch {
+    return false;
+  }
 }
 
 function cleanupPlayers() {
-  if (hlsInstance) {
-    try { hlsInstance.destroy(); } catch(e) {}
-    hlsInstance = null;
+  if (plyrPlayer) {
+    plyrPlayer.destroy();
+    plyrPlayer = null;
   }
-  if (plyrInstance) {
-    try { plyrInstance.destroy(); } catch(e) {}
-    plyrInstance = null;
+
+  if (hlsPlayer) {
+    hlsPlayer.destroy();
+    hlsPlayer = null;
   }
-  playerBox.innerHTML = "";
+
+  playerBox.replaceChildren();
 }
 
-function initPlyrForVideo(videoEl, options = {}) {
-  if (!window.Plyr || !videoEl) return;
-
-  plyrInstance = new Plyr(videoEl, {
-    controls: [
-      "play-large","play","progress","current-time","duration",
-      "mute","volume","captions","settings","pip","fullscreen"
-    ],
-    fullscreen: {enabled:true,fallback:true,iosNative:false},
-    ...options
-  });
-
-  plyrInstance.play().catch(() => {});
+function showPlayerMessage(message) {
+  cleanupPlayers();
+  const div = document.createElement("div");
+  div.className = "player-placeholder";
+  div.textContent = message;
+  playerBox.appendChild(div);
 }
 
-// REPRODUZIR FILME
 function playMovie(movie) {
-  cleanupPlayers();
-  playerSection.classList.add("active");
-  playerTitle.textContent = movie.title;
+  const url = safeUrl(movie.videoUrl || "");
 
-  const metaParts = [
-    movie.year || "",
-    movie.type || "Movie",
-    movie.duration ? `${movie.duration} min` : ""
-  ].filter(Boolean);
-
-  playerMeta.textContent = metaParts.join(" • ");
-  playerDesc.textContent = movie.description || "";
-
-  const driveId = extractGoogleDriveId(movie.videoUrl);
-
-  if (driveId) {
-    playerBox.innerHTML = `
-      <iframe
-        src="https://drive.google.com/file/d/${encodeURIComponent(driveId)}/preview"
-        allow="autoplay; encrypted-media; fullscreen"
-        allowfullscreen>
-      </iframe>
-    `;
-  } else {
-    const posterAttr = movie.poster
-      ? ` poster="${escapeAttr(movie.poster)}"`
-      : "";
-
-    const trackHtml = movie.subtitleUrl
-      ? `<track kind="subtitles" label="Legendas" srclang="pt" src="${escapeAttr(movie.subtitleUrl)}" default>`
-      : "";
-
-    if (isHlsUrl(movie.videoUrl)) {
-      playerBox.innerHTML = `
-        <video id="activePlayer" playsinline controls crossorigin="anonymous"${posterAttr}>
-          ${trackHtml}
-        </video>
-      `;
-
-      const videoEl = document.getElementById("activePlayer");
-
-      if (window.Hls && Hls.isSupported()) {
-        hlsInstance = new Hls();
-        hlsInstance.loadSource(movie.videoUrl.trim());
-        hlsInstance.attachMedia(videoEl);
-
-        hlsInstance.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
-          const levels = (data.levels || [])
-            .map(lvl => lvl.height)
-            .filter(Boolean);
-
-          const uniqueHeights = [...new Set(levels)]
-            .sort((a,b) => b-a);
-
-          const plyrOpts = uniqueHeights.length > 1
-            ? {
-                quality: {
-                  default:uniqueHeights[0],
-                  options:uniqueHeights,
-                  forced:true,
-                  onChange:newQuality => {
-                    if (!hlsInstance) return;
-                    const index = hlsInstance.levels.findIndex(
-                      level => level.height === newQuality
-                    );
-                    hlsInstance.currentLevel = index;
-                  }
-                }
-              }
-            : {};
-
-          initPlyrForVideo(videoEl, plyrOpts);
-        });
-      } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
-        videoEl.src = movie.videoUrl.trim();
-        initPlyrForVideo(videoEl);
-      } else {
-        playerBox.innerHTML = "<p style='padding:20px'>Este navegador não suporta este formato de vídeo.</p>";
-      }
-    } else {
-      playerBox.innerHTML = `
-        <video id="activePlayer" playsinline controls crossorigin="anonymous"${posterAttr}>
-          <source src="${escapeAttr(movie.videoUrl)}">
-          ${trackHtml}
-        </video>
-      `;
-      const videoEl = document.getElementById("activePlayer");
-      initPlyrForVideo(videoEl);
-    }
-  }
-
-  playerSection.scrollIntoView({behavior:"smooth",block:"nearest"});
-}
-
-// FECHAR LEITOR
-document.getElementById("closePlayerBtn").addEventListener("click", () => {
-  cleanupPlayers();
-  playerSection.classList.remove("active");
-});
-
-// MOSTRAR FILMES
-function renderMovies() {
-  const filtered = movies.filter(m => {
-    const matchesType =
-      activeType === "Todos" || (m.type || "Movie") === activeType;
-
-    const q = searchQuery.trim().toLowerCase();
-
-    const matchesSearch =
-      !q ||
-      m.title.toLowerCase().includes(q) ||
-      String(m.year || "").includes(q) ||
-      (m.description && m.description.toLowerCase().includes(q));
-
-    return matchesType && matchesSearch;
-  });
-
-  if (!filtered.length) {
-    moviesGrid.innerHTML = `
-      <p style="color:var(--muted);grid-column:1/-1;text-align:center">
-        Nenhum filme encontrado.
-      </p>
-    `;
+  if (!url || url.includes("LINK_DO_VIDEO_")) {
+    showPlayerMessage("Este conteúdo ainda não tem um link de vídeo válido.");
     return;
   }
 
-  moviesGrid.innerHTML = filtered.map(movie => {
-    const posterHtml = movie.poster
-      ? `
-        <img
-          src="${escapeAttr(movie.poster)}"
-          alt="${escapeAttr(movie.title)}"
-          loading="lazy"
-          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
-        >
-        <div class="poster-fallback" style="display:none">
-          ${escapeHtml(movie.title)}
-        </div>
-      `
-      : `
-        <div class="poster-fallback">
-          ${escapeHtml(movie.title)}
-        </div>
-      `;
+  cleanupPlayers();
 
-    return `
-      <article class="card" data-id="${escapeAttr(movie.id)}">
-        <div class="poster">${posterHtml}</div>
-        <div class="card-meta">
-          <span>${escapeHtml(movie.year || "2026")}</span>
-          <span class="card-type">${escapeHtml(movie.type || "Movie")}</span>
-          <span>${escapeHtml(movie.duration ? movie.duration + " min" : "")}</span>
-        </div>
-        <h2 class="card-title">${escapeHtml(movie.title)}</h2>
-      </article>
-    `;
-  }).join("");
+  document.getElementById("playerTitle").textContent = movie.title;
+  document.getElementById("playerDescription").textContent =
+    movie.description || "";
 
-  moviesGrid.querySelectorAll(".card").forEach(card => {
-    card.addEventListener("click", () => {
-      const found = movies.find(m => m.id === card.dataset.id);
-      if (found) playMovie(found);
+  const sourceType = movie.sourceType || "auto";
+  const driveId = extractGoogleDriveId(url);
+
+  if (driveId) {
+    const iframe = document.createElement("iframe");
+    iframe.src = `https://drive.google.com/file/d/${encodeURIComponent(driveId)}/preview`;
+    iframe.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    playerBox.appendChild(iframe);
+    return;
+  }
+
+  if (sourceType === "embed" ||
+      (sourceType === "auto" && isEmbedUrl(url))) {
+    const iframe = document.createElement("iframe");
+    iframe.src = url;
+    iframe.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    playerBox.appendChild(iframe);
+    return;
+  }
+
+  const useHls = sourceType === "hls" ||
+    (sourceType === "auto" && isHlsUrl(url));
+
+  const video = document.createElement("video");
+  video.controls = true;
+  video.playsInline = true;
+  video.crossOrigin = "anonymous";
+  video.style.width = "100%";
+  video.style.height = "100%";
+
+  if (movie.subtitleUrl) {
+    const subtitle = safeUrl(movie.subtitleUrl);
+    if (subtitle) {
+      const track = document.createElement("track");
+      track.kind = "subtitles";
+      track.label = "Português";
+      track.srclang = "pt";
+      track.src = subtitle;
+      track.default = true;
+      video.appendChild(track);
+    }
+  }
+
+  playerBox.appendChild(video);
+
+  if (useHls) {
+    if (window.Hls && Hls.isSupported()) {
+      hlsPlayer = new Hls();
+      hlsPlayer.loadSource(url);
+      hlsPlayer.attachMedia(video);
+      hlsPlayer.on(Hls.Events.MANIFEST_PARSED, () => {
+        plyrPlayer = new Plyr(video);
+      });
+    } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      video.src = url;
+      plyrPlayer = new Plyr(video);
+    } else {
+      showPlayerMessage("Este navegador não suporta este stream HLS.");
+    }
+  } else {
+    video.src = url;
+    plyrPlayer = new Plyr(video);
+  }
+}
+
+function renderMovies() {
+  const search = document.getElementById("searchInput").value
+    .trim().toLowerCase();
+
+  movieGrid.replaceChildren();
+
+  const filtered = movies.filter(movie => {
+    const matchesType = currentFilter === "all" ||
+      movie.type === currentFilter;
+    const matchesSearch = movie.title.toLowerCase().includes(search);
+    return matchesType && matchesSearch;
+  });
+
+  document.getElementById("emptyMessage").hidden = filtered.length !== 0;
+
+  filtered.forEach(movie => {
+    const card = document.createElement("article");
+    card.className = "movie-card";
+    card.tabIndex = 0;
+
+    const img = document.createElement("img");
+    img.alt = movie.title;
+    img.loading = "lazy";
+    img.src = safeUrl(movie.poster || "") ||
+      "https://placehold.co/300x450/111a2b/d7ad50?text=Sem+Poster";
+
+    const info = document.createElement("div");
+    info.className = "movie-info";
+
+    const title = document.createElement("h3");
+    title.textContent = movie.title;
+
+    const details = document.createElement("p");
+    details.textContent =
+      `${movie.type === "Series" ? "Série" : "Filme"} • ${movie.year || "—"}`;
+
+    info.append(title, details);
+    card.append(img, info);
+
+    card.addEventListener("click", () => playMovie(movie));
+    card.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        playMovie(movie);
+      }
     });
+
+    movieGrid.appendChild(card);
   });
 }
 
-// PESQUISA
-document.getElementById("toggleSearchBtn").addEventListener("click", () => {
-  searchBarWrap.classList.toggle("open");
-  if (searchBarWrap.classList.contains("open")) searchInput.focus();
-});
-
-searchInput.addEventListener("input", e => {
-  searchQuery = e.target.value;
-  renderMovies();
-});
-
-// MENU LATERAL
 document.getElementById("menuBtn").addEventListener("click", () => {
-  drawerBackdrop.classList.add("open");
+  document.getElementById("drawer").classList.toggle("open");
 });
 
-document.getElementById("closeDrawerBtn").addEventListener("click", () => {
-  drawerBackdrop.classList.remove("open");
+document.getElementById("searchBtn").addEventListener("click", () => {
+  document.getElementById("searchInput").classList.toggle("show");
+  document.getElementById("searchInput").focus();
 });
 
-drawerBackdrop.addEventListener("click", e => {
-  if (e.target === drawerBackdrop) drawerBackdrop.classList.remove("open");
-});
+document.getElementById("searchInput").addEventListener("input", renderMovies);
 
-drawerBackdrop.querySelectorAll(".drawer-link").forEach(link => {
-  link.addEventListener("click", () => {
-    activeType = link.dataset.type;
+document.querySelectorAll(".filter-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    currentFilter = button.dataset.filter;
 
-    drawerBackdrop.querySelectorAll(".drawer-link")
-      .forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".filter-btn").forEach(item => {
+      item.classList.toggle("active", item === button);
+    });
 
-    link.classList.add("active");
-    drawerBackdrop.classList.remove("open");
+    document.getElementById("drawer").classList.remove("open");
     renderMovies();
   });
 });
 
-// ADICIONAR FILMES
 document.getElementById("openModalBtn").addEventListener("click", () => {
-  modalBackdrop.classList.add("open");
-  document.getElementById("movieTitle").focus();
+  addModal.classList.add("show");
 });
 
-function closeModal() {
-  modalBackdrop.classList.remove("open");
-  movieForm.reset();
-}
-
-document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
-
-modalBackdrop.addEventListener("click", e => {
-  if (e.target === modalBackdrop) closeModal();
+document.getElementById("closeModalBtn").addEventListener("click", () => {
+  addModal.classList.remove("show");
 });
 
-// ADIÇÃO APENAS NA MEMÓRIA DA PÁGINA
-// Os filmes adicionados pelo formulário desaparecem ao atualizar a página.
-movieForm.addEventListener("submit", e => {
-  e.preventDefault();
+addModal.addEventListener("click", event => {
+  if (event.target === addModal) {
+    addModal.classList.remove("show");
+  }
+});
+
+document.getElementById("addForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const videoUrl = safeUrl(
+    document.getElementById("movieVideoUrl").value.trim()
+  );
+
+  const posterValue = document.getElementById("moviePoster").value.trim();
+  const poster = posterValue ? safeUrl(posterValue) : "";
+
+  const subtitleValue =
+    document.getElementById("movieSubtitleUrl").value.trim();
+  const subtitleUrl = subtitleValue ? safeUrl(subtitleValue) : "";
+
+  if (!videoUrl) {
+    alert("Introduz um link de vídeo válido.");
+    return;
+  }
+
+  if (posterValue && !poster) {
+    alert("O link do poster não é válido.");
+    return;
+  }
+
+  if (subtitleValue && !subtitleUrl) {
+    alert("O link das legendas não é válido.");
+    return;
+  }
 
   const newMovie = {
-    id:"m-" + Date.now(),
-    title:document.getElementById("movieTitle").value.trim(),
-    type:document.getElementById("movieType").value,
-    year:document.getElementById("movieYear").value.trim(),
-    duration:document.getElementById("movieDuration").value.trim(),
-    videoUrl:document.getElementById("movieUrl").value.trim(),
-    subtitleUrl:document.getElementById("movieSubtitle").value.trim(),
-    poster:document.getElementById("moviePoster").value.trim(),
-    description:document.getElementById("movieDesc").value.trim()
+    id: "filme-" + Date.now(),
+    title: document.getElementById("movieTitle").value.trim(),
+    type: document.getElementById("movieType").value,
+    year: Number(document.getElementById("movieYear").value) || 2026,
+    duration: Number(document.getElementById("movieDuration").value) || 0,
+    videoUrl,
+    sourceType: document.getElementById("movieSourceType").value,
+    subtitleUrl,
+    poster,
+    description: document.getElementById("movieDescription").value.trim()
   };
 
-  if (!newMovie.title || !newMovie.videoUrl) return;
-
   movies.unshift(newMovie);
+  event.target.reset();
+  addModal.classList.remove("show");
   renderMovies();
-  closeModal();
 });
 
-// INICIAR
 renderMovies();
 </script>
+
 </body>
 </html>
