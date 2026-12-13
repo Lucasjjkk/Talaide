@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>talaide.to — Videoteca</title>
-
 <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css">
 
 <style>
@@ -20,13 +19,7 @@
   --radius:10px;
   --plyr-color-main:#f5b400;
 }
-
-* {
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
-}
-
+* {box-sizing:border-box;margin:0;padding:0}
 body {
   font-family:system-ui,sans-serif;
   background:var(--bg);
@@ -35,402 +28,179 @@ body {
   min-height:100vh;
   overflow-x:hidden;
 }
-
 header {
-  position:sticky;
-  top:0;
-  z-index:30;
+  position:sticky;top:0;z-index:30;
   background:#0c1019;
   border-bottom:1px solid var(--border);
   padding:12px 16px;
 }
-
 .header-inner {
-  max-width:1200px;
-  margin:auto;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
+  max-width:1200px;margin:auto;
+  display:flex;align-items:center;
+  justify-content:space-between;gap:10px;
 }
-
 .header-left,.header-right {
-  display:flex;
-  align-items:center;
-  gap:10px;
+  display:flex;align-items:center;gap:10px;
 }
-
 .icon-btn {
-  width:38px;
-  height:38px;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  background:transparent;
-  border:0;
-  border-radius:8px;
-  color:var(--text);
-  font-size:1.35rem;
-  cursor:pointer;
+  width:38px;height:38px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:transparent;border:0;border-radius:8px;
+  color:var(--text);font-size:1.35rem;cursor:pointer;
 }
-
-.icon-btn:hover {
-  background:var(--surface-2);
-}
-
+.icon-btn:hover {background:var(--surface-2)}
 .brand {
-  display:flex;
-  align-items:center;
-  gap:8px;
-  font-size:1.45rem;
-  font-weight:800;
-  color:var(--text);
-  text-decoration:none;
+  display:flex;align-items:center;gap:8px;
+  font-size:1.45rem;font-weight:800;
+  color:var(--text);text-decoration:none;
 }
-
 .brand-icon,.section-icon {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  background:var(--accent);
-  color:#070a10;
-  font-weight:900;
-  border-radius:5px;
-  padding:2px 6px;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--accent);color:#070a10;
+  font-weight:900;border-radius:5px;padding:2px 6px;
 }
-
 .add-mini-btn {
-  background:var(--surface-2);
-  color:var(--text);
-  border:1px solid var(--border);
-  border-radius:8px;
-  padding:7px 11px;
-  font-weight:700;
-  cursor:pointer;
+  background:var(--surface-2);color:var(--text);
+  border:1px solid var(--border);border-radius:8px;
+  padding:7px 11px;font-weight:700;cursor:pointer;
 }
-
-.add-mini-btn:hover {
-  background:var(--accent);
-  color:#070a10;
-}
-
+.add-mini-btn:hover {background:var(--accent);color:#070a10}
 .search-bar-wrap {
-  max-width:1200px;
-  margin:10px auto 0;
-  display:none;
+  max-width:1200px;margin:10px auto 0;display:none;
 }
-
-.search-bar-wrap.open {
-  display:block;
-}
-
+.search-bar-wrap.open {display:block}
 .search-bar-wrap input {
-  width:100%;
-  padding:10px 14px;
-  background:var(--surface-2);
-  color:var(--text);
-  border:1px solid var(--border);
-  border-radius:8px;
+  width:100%;padding:10px 14px;
+  background:var(--surface-2);color:var(--text);
+  border:1px solid var(--border);border-radius:8px;
 }
-
-main {
-  max-width:1200px;
-  margin:auto;
-  padding:20px 14px 60px;
-}
-
+main {max-width:1200px;margin:auto;padding:20px 14px 60px}
 .player-section {
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:14px;
-  margin-bottom:22px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:14px;margin-bottom:22px;
   display:none;
 }
-
-.player-section.active {
-  display:block;
-}
-
+.player-section.active {display:block}
 .player-header {
-  display:flex;
-  flex-wrap:wrap;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  margin-bottom:12px;
+  display:flex;flex-wrap:wrap;justify-content:space-between;
+  align-items:center;gap:10px;margin-bottom:12px;
 }
-
-.player-title {
-  font-size:1.1rem;
-  font-weight:700;
-}
-
-.player-meta,.player-desc {
-  color:var(--muted);
-  font-size:.85rem;
-}
-
+.player-title {font-size:1.1rem;font-weight:700}
+.player-meta,.player-desc {color:var(--muted);font-size:.85rem}
 .player-box {
-  position:relative;
-  width:100%;
-  aspect-ratio:16/9;
-  background:#000;
-  border-radius:8px;
-  overflow:hidden;
+  position:relative;width:100%;aspect-ratio:16/9;
+  background:#000;border-radius:8px;overflow:hidden;
 }
-
 .player-box video,.player-box iframe,.player-box .plyr {
-  width:100%;
-  height:100%;
-  border:0;
-  display:block;
+  width:100%;height:100%;border:0;display:block;
 }
-
-.player-desc {
-  margin-top:10px;
-  font-size:.9rem;
-}
-
-.section-heading {
-  display:flex;
-  justify-content:center;
-  margin-bottom:18px;
-}
-
+.player-desc {margin-top:10px;font-size:.9rem}
+.section-heading {display:flex;justify-content:center;margin-bottom:18px}
 .section-title {
-  display:flex;
-  align-items:center;
-  gap:8px;
-  font-size:1.1rem;
-  font-weight:800;
-  letter-spacing:.04em;
+  display:flex;align-items:center;gap:8px;
+  font-size:1.1rem;font-weight:800;letter-spacing:.04em;
 }
-
 .grid {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:14px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
 }
-
 @media(min-width:700px) {
-  .grid {
-    grid-template-columns:repeat(4,minmax(0,1fr));
-    gap:18px;
-  }
+  .grid {grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 }
-
 @media(min-width:1024px) {
-  .grid {
-    grid-template-columns:repeat(5,minmax(0,1fr));
-  }
+  .grid {grid-template-columns:repeat(5,minmax(0,1fr))}
 }
-
-.card {
-  display:flex;
-  flex-direction:column;
-  cursor:pointer;
-}
-
+.card {display:flex;flex-direction:column;cursor:pointer}
 .poster {
-  aspect-ratio:2/3;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  overflow:hidden;
-  margin-bottom:8px;
+  aspect-ratio:2/3;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;margin-bottom:8px;
 }
-
-.poster img {
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  display:block;
-}
-
+.poster img {width:100%;height:100%;object-fit:cover;display:block}
 .poster-fallback {
-  width:100%;
-  height:100%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:12px;
-  text-align:center;
-  color:var(--muted);
+  width:100%;height:100%;display:flex;
+  align-items:center;justify-content:center;
+  padding:12px;text-align:center;color:var(--muted);
   background:linear-gradient(180deg,#161e2e,#0b0f18);
 }
-
 .card-meta {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:6px;
-  font-size:.8rem;
-  color:var(--muted);
-  margin-bottom:5px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:6px;font-size:.8rem;color:var(--muted);margin-bottom:5px;
 }
-
 .card-type {
   border:1px solid rgba(255,255,255,.25);
-  color:#cfd8e8;
-  padding:1px 6px;
-  border-radius:4px;
-  font-size:.72rem;
+  color:#cfd8e8;padding:1px 6px;border-radius:4px;font-size:.72rem;
 }
-
 .card-title {
-  font-size:.94rem;
-  font-weight:700;
-  display:-webkit-box;
-  -webkit-line-clamp:2;
-  -webkit-box-orient:vertical;
-  overflow:hidden;
+  font-size:.94rem;font-weight:700;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
-
 .drawer-backdrop,.modal-backdrop {
-  position:fixed;
-  inset:0;
-  background:rgba(0,0,0,.78);
-  display:none;
-  z-index:50;
+  position:fixed;inset:0;background:rgba(0,0,0,.78);
+  display:none;z-index:50;
 }
-
-.drawer-backdrop.open {
-  display:block;
-}
-
+.drawer-backdrop.open {display:block}
 .drawer {
-  position:fixed;
-  top:0;
-  left:0;
-  bottom:0;
-  width:260px;
-  background:var(--surface);
-  border-right:1px solid var(--border);
-  padding:20px 16px;
-  z-index:60;
-  display:flex;
-  flex-direction:column;
-  gap:10px;
+  position:fixed;top:0;left:0;bottom:0;width:260px;
+  background:var(--surface);border-right:1px solid var(--border);
+  padding:20px 16px;z-index:60;
+  display:flex;flex-direction:column;gap:10px;
 }
-
 .drawer-link {
-  text-align:left;
-  width:100%;
-  background:transparent;
-  color:var(--text);
-  border:1px solid transparent;
-  border-radius:8px;
-  padding:10px 12px;
-  font-weight:600;
-  cursor:pointer;
+  text-align:left;width:100%;background:transparent;
+  color:var(--text);border:1px solid transparent;
+  border-radius:8px;padding:10px 12px;font-weight:600;cursor:pointer;
 }
-
 .drawer-link:hover,.drawer-link.active {
-  background:var(--surface-2);
-  border-color:var(--border);
-  color:var(--accent);
+  background:var(--surface-2);border-color:var(--border);color:var(--accent);
 }
-
 .modal-backdrop.open {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:16px;
-  overflow-y:auto;
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;overflow-y:auto;
 }
-
 .modal {
-  width:100%;
-  max-width:480px;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:20px;
-  max-height:90vh;
-  overflow-y:auto;
+  width:100%;max-width:480px;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;max-height:90vh;overflow-y:auto;
 }
-
-.modal h2 {
-  font-size:1.15rem;
-  margin-bottom:14px;
-}
-
-.form-group {
-  margin-bottom:12px;
-}
-
+.modal h2 {font-size:1.15rem;margin-bottom:14px}
+.form-group {margin-bottom:12px}
 .form-group label {
-  display:block;
-  font-size:.85rem;
-  color:var(--muted);
-  margin-bottom:5px;
+  display:block;font-size:.85rem;color:var(--muted);margin-bottom:5px;
 }
-
 .form-group input,.form-group select,.form-group textarea {
-  width:100%;
-  padding:9px 12px;
-  border-radius:8px;
-  border:1px solid var(--border);
-  background:var(--surface-2);
-  color:var(--text);
-  font:inherit;
+  width:100%;padding:9px 12px;border-radius:8px;
+  border:1px solid var(--border);background:var(--surface-2);
+  color:var(--text);font:inherit;
 }
-
-.modal-actions {
-  display:flex;
-  justify-content:flex-end;
-  gap:10px;
-  margin-top:16px;
-}
-
+.modal-actions {display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
 .btn-primary {
-  background:var(--accent);
-  color:#070a10;
-  border:0;
-  border-radius:8px;
-  padding:9px 14px;
-  font-weight:700;
-  cursor:pointer;
+  background:var(--accent);color:#070a10;border:0;
+  border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer;
 }
-
 .btn-ghost {
-  background:var(--surface-2);
-  color:var(--text);
-  border:1px solid var(--border);
-  border-radius:8px;
-  padding:9px 14px;
-  font-weight:600;
-  cursor:pointer;
+  background:var(--surface-2);color:var(--text);
+  border:1px solid var(--border);border-radius:8px;
+  padding:9px 14px;font-weight:600;cursor:pointer;
 }
-
 footer {
-  text-align:center;
-  color:var(--muted);
-  font-size:.82rem;
-  padding:24px 16px;
-  border-top:1px solid var(--border);
+  text-align:center;color:var(--muted);font-size:.82rem;
+  padding:24px 16px;border-top:1px solid var(--border);
 }
 </style>
 </head>
 
 <body>
-
 <header>
   <div class="header-inner">
     <div class="header-left">
       <button id="menuBtn" class="icon-btn">☰</button>
-      <a class="brand" href="#">
-        <span class="brand-icon">▶</span>talaide
-      </a>
+      <a class="brand" href="#"><span class="brand-icon">▶</span>talaide</a>
     </div>
-
     <div class="header-right">
       <button id="toggleSearchBtn" class="icon-btn">🔍</button>
       <button id="openModalBtn" class="add-mini-btn">+ Adicionar</button>
     </div>
   </div>
-
   <div id="searchBarWrap" class="search-bar-wrap">
     <input id="searchInput" type="search" placeholder="Pesquisar...">
   </div>
@@ -442,7 +212,6 @@ footer {
       <strong>talaide.to</strong>
       <button id="closeDrawerBtn" class="btn-ghost">✕</button>
     </div>
-
     <button class="drawer-link active" data-type="Todos">Todos</button>
     <button class="drawer-link" data-type="Movie">Movie</button>
     <button class="drawer-link" data-type="Series">Series</button>
@@ -450,7 +219,6 @@ footer {
 </div>
 
 <main>
-
   <section id="playerSection" class="player-section">
     <div class="player-header">
       <div>
@@ -459,7 +227,6 @@ footer {
       </div>
       <button id="closePlayerBtn" class="btn-ghost">Fechar</button>
     </div>
-
     <div id="playerBox" class="player-box"></div>
     <p id="playerDesc" class="player-desc"></p>
   </section>
@@ -470,22 +237,17 @@ footer {
       LATEST MOVIES
     </h1>
   </div>
-
   <div id="moviesGrid" class="grid"></div>
-
 </main>
 
 <div id="modalBackdrop" class="modal-backdrop">
   <div class="modal">
     <h2>Adicionar Filme</h2>
-
     <form id="movieForm">
-
       <div class="form-group">
         <label>Título *</label>
         <input id="movieTitle" required placeholder="Nome do filme">
       </div>
-
       <div class="form-group">
         <label>Tipo</label>
         <select id="movieType">
@@ -493,42 +255,34 @@ footer {
           <option value="Series">Series</option>
         </select>
       </div>
-
       <div class="form-group">
         <label>Ano</label>
         <input id="movieYear" type="number" placeholder="2026">
       </div>
-
       <div class="form-group">
         <label>Duração (min)</label>
         <input id="movieDuration" type="number" placeholder="96">
       </div>
-
       <div class="form-group">
         <label>URL do vídeo ou Google Drive *</label>
         <input id="movieUrl" required placeholder="https://...">
       </div>
-
       <div class="form-group">
         <label>URL das legendas (.vtt)</label>
         <input id="movieSubtitle" type="url">
       </div>
-
       <div class="form-group">
         <label>URL do poster</label>
         <input id="moviePoster" type="url">
       </div>
-
       <div class="form-group">
         <label>Descrição</label>
         <textarea id="movieDesc" rows="3"></textarea>
       </div>
-
       <div class="modal-actions">
         <button id="cancelModalBtn" class="btn-ghost" type="button">Cancelar</button>
         <button class="btn-primary" type="submit">Guardar</button>
       </div>
-
     </form>
   </div>
 </div>
@@ -539,26 +293,233 @@ footer {
 <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
 
 <script>
-
 // FILMES INCLUÍDOS NO CÓDIGO
-// Para adicionar filmes permanentes, acrescenta novos blocos aqui.
+// Substitui os nomes e links pelos teus conteúdos autorizados.
 
 const DEFAULT_MOVIES = [
   {
     id:"filme-1",
-    title:"Big Buck Bunny",
+    title:"Nome do Filme 1",
     type:"Movie",
     year:"2026",
-    duration:"10",
-    videoUrl:"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+    duration:"100",
+    videoUrl:"LINK_DO_VIDEO_1",
     subtitleUrl:"",
-    poster:"",
-    description:"Curta-metragem de demonstração em MP4."
+    poster:"LINK_DO_POSTER_1",
+    description:"Sinopse do filme 1."
+  },
+  {
+    id:"filme-2",
+    title:"Nome do Filme 2",
+    type:"Movie",
+    year:"2026",
+    duration:"95",
+    videoUrl:"LINK_DO_VIDEO_2",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_2",
+    description:"Sinopse do filme 2."
+  },
+  {
+    id:"filme-3",
+    title:"Nome do Filme 3",
+    type:"Movie",
+    year:"2026",
+    duration:"110",
+    videoUrl:"LINK_DO_VIDEO_3",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_3",
+    description:"Sinopse do filme 3."
+  },
+  {
+    id:"filme-4",
+    title:"Nome do Filme 4",
+    type:"Movie",
+    year:"2026",
+    duration:"90",
+    videoUrl:"LINK_DO_VIDEO_4",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_4",
+    description:"Sinopse do filme 4."
+  },
+  {
+    id:"filme-5",
+    title:"Nome do Filme 5",
+    type:"Movie",
+    year:"2026",
+    duration:"105",
+    videoUrl:"LINK_DO_VIDEO_5",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_5",
+    description:"Sinopse do filme 5."
+  },
+  {
+    id:"filme-6",
+    title:"Nome do Filme 6",
+    type:"Movie",
+    year:"2026",
+    duration:"100",
+    videoUrl:"LINK_DO_VIDEO_6",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_6",
+    description:"Sinopse do filme 6."
+  },
+  {
+    id:"filme-7",
+    title:"Nome do Filme 7",
+    type:"Movie",
+    year:"2026",
+    duration:"100",
+    videoUrl:"LINK_DO_VIDEO_7",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_7",
+    description:"Sinopse do filme 7."
+  },
+  {
+    id:"filme-8",
+    title:"Nome do Filme 8",
+    type:"Movie",
+    year:"2026",
+    duration:"100",
+    videoUrl:"LINK_DO_VIDEO_8",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_8",
+    description:"Sinopse do filme 8."
+  },
+  {
+    id:"filme-9",
+    title:"Nome do Filme 9",
+    type:"Movie",
+    year:"2026",
+    duration:"100",
+    videoUrl:"LINK_DO_VIDEO_9",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_9",
+    description:"Sinopse do filme 9."
+  },
+  {
+    id:"filme-10",
+    title:"Nome do Filme 10",
+    type:"Movie",
+    year:"2026",
+    duration:"100",
+    videoUrl:"LINK_DO_VIDEO_10",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_10",
+    description:"Sinopse do filme 10."
+  },
+  {
+    id:"filme-11",
+    title:"Nome do Filme 11",
+    type:"Movie",
+    year:"2026",
+    duration:"100",
+    videoUrl:"LINK_DO_VIDEO_11",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_11",
+    description:"Sinopse do filme 11."
+  },
+  {
+    id:"filme-12",
+    title:"Nome do Filme 12",
+    type:"Movie",
+    year:"2026",
+    duration:"100",
+    videoUrl:"LINK_DO_VIDEO_12",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_12",
+    description:"Sinopse do filme 12."
+  },
+  {
+    id:"filme-13",
+    title:"Nome do Filme 13",
+    type:"Movie",
+    year:"2026",
+    duration:"100",
+    videoUrl:"LINK_DO_VIDEO_13",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_13",
+    description:"Sinopse do filme 13."
+  },
+  {
+    id:"filme-14",
+    title:"Nome do Filme 14",
+    type:"Movie",
+    year:"2026",
+    duration:"100",
+    videoUrl:"LINK_DO_VIDEO_14",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_14",
+    description:"Sinopse do filme 14."
+  },
+  {
+    id:"filme-15",
+    title:"Nome do Filme 15",
+    type:"Movie",
+    year:"2026",
+    duration:"100",
+    videoUrl:"LINK_DO_VIDEO_15",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_15",
+    description:"Sinopse do filme 15."
+  },
+  {
+    id:"filme-16",
+    title:"Nome do Filme 16",
+    type:"Movie",
+    year:"2026",
+    duration:"100",
+    videoUrl:"LINK_DO_VIDEO_16",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_16",
+    description:"Sinopse do filme 16."
+  },
+  {
+    id:"filme-17",
+    title:"Nome do Filme 17",
+    type:"Movie",
+    year:"2026",
+    duration:"100",
+    videoUrl:"LINK_DO_VIDEO_17",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_17",
+    description:"Sinopse do filme 17."
+  },
+  {
+    id:"filme-18",
+    title:"Nome do Filme 18",
+    type:"Movie",
+    year:"2026",
+    duration:"100",
+    videoUrl:"LINK_DO_VIDEO_18",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_18",
+    description:"Sinopse do filme 18."
+  },
+  {
+    id:"filme-19",
+    title:"Nome do Filme 19",
+    type:"Movie",
+    year:"2026",
+    duration:"100",
+    videoUrl:"LINK_DO_VIDEO_19",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_19",
+    description:"Sinopse do filme 19."
+  },
+  {
+    id:"filme-20",
+    title:"Nome do Filme 20",
+    type:"Movie",
+    year:"2026",
+    duration:"100",
+    videoUrl:"LINK_DO_VIDEO_20",
+    subtitleUrl:"",
+    poster:"LINK_DO_POSTER_20",
+    description:"Sinopse do filme 20."
   }
 ];
 
-// NÃO UTILIZA LOCALSTORAGE NEM GUARDA DADOS.
-
+// NÃO UTILIZA LOCALSTORAGE NEM GUARDA DADOS PERMANENTEMENTE.
 let movies = [...DEFAULT_MOVIES];
 let activeType = "Todos";
 let searchQuery = "";
@@ -571,7 +532,6 @@ const playerMeta = document.getElementById("playerMeta");
 const playerBox = document.getElementById("playerBox");
 const playerDesc = document.getElementById("playerDesc");
 const moviesGrid = document.getElementById("moviesGrid");
-
 const searchInput = document.getElementById("searchInput");
 const searchBarWrap = document.getElementById("searchBarWrap");
 const drawerBackdrop = document.getElementById("drawerBackdrop");
@@ -592,12 +552,9 @@ function escapeAttr(str) {
 
 function extractGoogleDriveId(input) {
   if (!input) return null;
-
   const trimmed = input.trim();
 
-  if (/^[a-zA-Z0-9_-]{20,}$/.test(trimmed)) {
-    return trimmed;
-  }
+  if (/^[a-zA-Z0-9_-]{20,}$/.test(trimmed)) return trimmed;
 
   const matchFile = trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
   if (matchFile) return matchFile[1];
@@ -617,12 +574,10 @@ function cleanupPlayers() {
     try { hlsInstance.destroy(); } catch(e) {}
     hlsInstance = null;
   }
-
   if (plyrInstance) {
     try { plyrInstance.destroy(); } catch(e) {}
     plyrInstance = null;
   }
-
   playerBox.innerHTML = "";
 }
 
@@ -631,23 +586,10 @@ function initPlyrForVideo(videoEl, options = {}) {
 
   plyrInstance = new Plyr(videoEl, {
     controls: [
-      "play-large",
-      "play",
-      "progress",
-      "current-time",
-      "duration",
-      "mute",
-      "volume",
-      "captions",
-      "settings",
-      "pip",
-      "fullscreen"
+      "play-large","play","progress","current-time","duration",
+      "mute","volume","captions","settings","pip","fullscreen"
     ],
-    fullscreen: {
-      enabled:true,
-      fallback:true,
-      iosNative:false
-    },
+    fullscreen: {enabled:true,fallback:true,iosNative:false},
     ...options
   });
 
@@ -655,11 +597,8 @@ function initPlyrForVideo(videoEl, options = {}) {
 }
 
 // REPRODUZIR FILME
-
 function playMovie(movie) {
-
   cleanupPlayers();
-
   playerSection.classList.add("active");
   playerTitle.textContent = movie.title;
 
@@ -675,7 +614,6 @@ function playMovie(movie) {
   const driveId = extractGoogleDriveId(movie.videoUrl);
 
   if (driveId) {
-
     playerBox.innerHTML = `
       <iframe
         src="https://drive.google.com/file/d/${encodeURIComponent(driveId)}/preview"
@@ -683,9 +621,7 @@ function playMovie(movie) {
         allowfullscreen>
       </iframe>
     `;
-
   } else {
-
     const posterAttr = movie.poster
       ? ` poster="${escapeAttr(movie.poster)}"`
       : "";
@@ -695,7 +631,6 @@ function playMovie(movie) {
       : "";
 
     if (isHlsUrl(movie.videoUrl)) {
-
       playerBox.innerHTML = `
         <video id="activePlayer" playsinline controls crossorigin="anonymous"${posterAttr}>
           ${trackHtml}
@@ -705,13 +640,11 @@ function playMovie(movie) {
       const videoEl = document.getElementById("activePlayer");
 
       if (window.Hls && Hls.isSupported()) {
-
         hlsInstance = new Hls();
         hlsInstance.loadSource(movie.videoUrl.trim());
         hlsInstance.attachMedia(videoEl);
 
         hlsInstance.on(Hls.Events.MANIFEST_PARSED, (_, data) => {
-
           const levels = (data.levels || [])
             .map(lvl => lvl.height)
             .filter(Boolean);
@@ -727,11 +660,9 @@ function playMovie(movie) {
                   forced:true,
                   onChange:newQuality => {
                     if (!hlsInstance) return;
-
                     const index = hlsInstance.levels.findIndex(
                       level => level.height === newQuality
                     );
-
                     hlsInstance.currentLevel = index;
                   }
                 }
@@ -740,54 +671,38 @@ function playMovie(movie) {
 
           initPlyrForVideo(videoEl, plyrOpts);
         });
-
       } else if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
-
         videoEl.src = movie.videoUrl.trim();
         initPlyrForVideo(videoEl);
-
       } else {
-
         playerBox.innerHTML = "<p style='padding:20px'>Este navegador não suporta este formato de vídeo.</p>";
-
       }
-
     } else {
-
       playerBox.innerHTML = `
         <video id="activePlayer" playsinline controls crossorigin="anonymous"${posterAttr}>
           <source src="${escapeAttr(movie.videoUrl)}">
           ${trackHtml}
         </video>
       `;
-
       const videoEl = document.getElementById("activePlayer");
       initPlyrForVideo(videoEl);
     }
   }
 
-  playerSection.scrollIntoView({
-    behavior:"smooth",
-    block:"nearest"
-  });
+  playerSection.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
 // FECHAR LEITOR
-
 document.getElementById("closePlayerBtn").addEventListener("click", () => {
   cleanupPlayers();
   playerSection.classList.remove("active");
 });
 
 // MOSTRAR FILMES
-
 function renderMovies() {
-
   const filtered = movies.filter(m => {
-
     const matchesType =
-      activeType === "Todos" ||
-      (m.type || "Movie") === activeType;
+      activeType === "Todos" || (m.type || "Movie") === activeType;
 
     const q = searchQuery.trim().toLowerCase();
 
@@ -810,7 +725,6 @@ function renderMovies() {
   }
 
   moviesGrid.innerHTML = filtered.map(movie => {
-
     const posterHtml = movie.poster
       ? `
         <img
@@ -831,49 +745,29 @@ function renderMovies() {
 
     return `
       <article class="card" data-id="${escapeAttr(movie.id)}">
-
-        <div class="poster">
-          ${posterHtml}
-        </div>
-
+        <div class="poster">${posterHtml}</div>
         <div class="card-meta">
           <span>${escapeHtml(movie.year || "2026")}</span>
           <span class="card-type">${escapeHtml(movie.type || "Movie")}</span>
           <span>${escapeHtml(movie.duration ? movie.duration + " min" : "")}</span>
         </div>
-
-        <h2 class="card-title">
-          ${escapeHtml(movie.title)}
-        </h2>
-
+        <h2 class="card-title">${escapeHtml(movie.title)}</h2>
       </article>
     `;
-
   }).join("");
 
   moviesGrid.querySelectorAll(".card").forEach(card => {
-
     card.addEventListener("click", () => {
-
       const found = movies.find(m => m.id === card.dataset.id);
-
       if (found) playMovie(found);
-
     });
-
   });
 }
 
 // PESQUISA
-
 document.getElementById("toggleSearchBtn").addEventListener("click", () => {
-
   searchBarWrap.classList.toggle("open");
-
-  if (searchBarWrap.classList.contains("open")) {
-    searchInput.focus();
-  }
-
+  if (searchBarWrap.classList.contains("open")) searchInput.focus();
 });
 
 searchInput.addEventListener("input", e => {
@@ -882,7 +776,6 @@ searchInput.addEventListener("input", e => {
 });
 
 // MENU LATERAL
-
 document.getElementById("menuBtn").addEventListener("click", () => {
   drawerBackdrop.classList.add("open");
 });
@@ -892,37 +785,26 @@ document.getElementById("closeDrawerBtn").addEventListener("click", () => {
 });
 
 drawerBackdrop.addEventListener("click", e => {
-  if (e.target === drawerBackdrop) {
-    drawerBackdrop.classList.remove("open");
-  }
+  if (e.target === drawerBackdrop) drawerBackdrop.classList.remove("open");
 });
 
 drawerBackdrop.querySelectorAll(".drawer-link").forEach(link => {
-
   link.addEventListener("click", () => {
-
     activeType = link.dataset.type;
 
     drawerBackdrop.querySelectorAll(".drawer-link")
       .forEach(el => el.classList.remove("active"));
 
     link.classList.add("active");
-
     drawerBackdrop.classList.remove("open");
-
     renderMovies();
-
   });
-
 });
 
 // ADICIONAR FILMES
-
 document.getElementById("openModalBtn").addEventListener("click", () => {
-
   modalBackdrop.classList.add("open");
   document.getElementById("movieTitle").focus();
-
 });
 
 function closeModal() {
@@ -933,16 +815,12 @@ function closeModal() {
 document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
 
 modalBackdrop.addEventListener("click", e => {
-  if (e.target === modalBackdrop) {
-    closeModal();
-  }
+  if (e.target === modalBackdrop) closeModal();
 });
 
-// GUARDAR APENAS NA MEMÓRIA DA PÁGINA
-// Não existe qualquer gravação permanente.
-
+// ADIÇÃO APENAS NA MEMÓRIA DA PÁGINA
+// Os filmes adicionados pelo formulário desaparecem ao atualizar a página.
 movieForm.addEventListener("submit", e => {
-
   e.preventDefault();
 
   const newMovie = {
@@ -960,17 +838,12 @@ movieForm.addEventListener("submit", e => {
   if (!newMovie.title || !newMovie.videoUrl) return;
 
   movies.unshift(newMovie);
-
   renderMovies();
   closeModal();
-
 });
 
 // INICIAR
-
 renderMovies();
-
 </script>
-
 </body>
 </html>
